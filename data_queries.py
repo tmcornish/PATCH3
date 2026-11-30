@@ -647,7 +647,7 @@ class queryGalaxiesBase(queryBase):
         self.nlines_samp = 0
         # Paths for additional outputs
         self.path_queries_stars = self.path_queries + 'stars/'
-        self.path_out_stars = self.path_out + f'stars/{self.config.run_name}'
+        self.path_out_stars = self.path_out + f'stars/{self.config.run_name}/'
 
     def _parse_cuts(self, sample, sql_cond):
         '''
