@@ -247,17 +247,19 @@ class ingestStarsForDepth(ingestBase):
         '''
         Identifies the input files and sets the output file location.
         '''
+        cf = self.config
         # Identify required input files
         self.infiles['/'] = sorted(
             glob.glob(
-                self.config.paths.data +
-                f'stars/for_depth_map/*_{self.field}_*_fluxerrs.fits'
+                cf.paths.data +
+                f'stars/{cf.run_name}/for_depth_map/' +
+                f'*_{self.field}_*_fluxerrs.fits'
             )
         )
 
         # Set output file
         self.outfile = os.path.join(
-            self.config.paths.out,
+            cf.paths.out,
             self.field,
             'star_catalogue_for_depth_map.hdf5'
         )
