@@ -322,14 +322,18 @@ class ingestCosmosHSC(ingestBase):
     def define_io(self):
         '''
         Identifies the input files and sets the output file location.
+
+        Downloaded data for each sample are compiled into a single HDF5 file
+        with one Group per sample.
         '''
         # Identify files corresponding to each sample
-        self.infiles['/'] = sorted(
-            glob.glob(
-                self.config.paths.data +
-                f'galaxies/{self.run_name}/*_cosmos.fits'
+        for sample in self.config.samples:
+            self.infiles[sample] = sorted(
+                glob.glob(
+                    self.config.paths.data +
+                    f'galaxies/{self.run_name}/*_cosmos_*{sample}.fits'
+                )
             )
-        )
 
         # Set output file
         self.outfile = os.path.join(
