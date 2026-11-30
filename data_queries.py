@@ -547,8 +547,8 @@ class queryStarsForDepth(queryBase):
         # Photometric bands
         bands = cf.bands.all
         # Directories for queries and downloaded data
-        self.path_queries += 'stars/'
-        self.path_out += 'stars/for_depth_map/'
+        self.path_queries += 'stars/for_depth_map/'
+        self.path_out += f'stars/{cf.run_name}/for_depth_map/'
         # Basis for SQL file names
         sql_base = cf.sql_base
         # Check directories exist
