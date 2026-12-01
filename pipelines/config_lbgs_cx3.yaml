@@ -19,6 +19,9 @@ stages:
   mapperDust: false
   mapperDepth: false
   mapperMaskedFrac: false
+  mapperGalaxyCounts: false
+  mapperGalaxyDensity: false
+  nzDirCosmos: false
 
 ###########################################################################################
 
@@ -392,3 +395,40 @@ mapperMaskedFrac:
     i: 5
     z: 5
     y: 5
+
+mapperMask:
+  <<: *mapperBase
+  fcov_min: 0.5
+  save_interim: true
+  depth_cuts:
+    i: 24.5
+    z: 24.0
+  smooth_depth: true
+  r_smooth_depth: 2.  # degrees
+  t_smooth_depth: 0.7  # threshold for smoothed binarised depth map
+  smooth_fcov: true
+  r_smooth_fcov: 2.  # degrees
+  t_smooth_fcov: 0.7  # threshold for smoothed binarised depth map
+
+mapperGalaxyCounts:
+  <<: *mapperBase
+
+mapperGalaxyDensity:
+  <<: *mapperBase
+
+
+### Redshift calibration ###
+
+nzBase: &nzBase
+  runfile: redshift_distributions.py
+  qsub:
+    walltime: 2:00:00
+    resources:
+      select: 1
+      ncpus: 64
+      mem: 50gb
+      ompthreads: 64
+  dz: 0.05
+
+nzDirCosmos:
+  <<: *nzBase

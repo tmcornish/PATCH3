@@ -22,6 +22,7 @@ stages:
   mapperMask: false
   mapperGalaxyCounts: false
   mapperGalaxyDensity: false
+  nzDirCosmos: false
 
 ###########################################################################################
 
@@ -373,3 +374,20 @@ mapperGalaxyCounts:
 
 mapperGalaxyDensity:
   <<: *mapperBase
+
+
+### Redshift calibration ###
+
+nzBase: &nzBase
+  runfile: redshift_distributions.py
+  qsub:
+    walltime: 2:00:00
+    resources:
+      select: 1
+      ncpus: 64
+      mem: 50gb
+      ompthreads: 64
+  dz: 0.05
+
+nzDirCosmos:
+  <<: *nzBase
