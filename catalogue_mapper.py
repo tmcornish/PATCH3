@@ -11,6 +11,10 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 
+###############################
+#          FUNCTIONS          #
+###############################
+
 def remove_islands(m, max_size=5):
     '''
     Removes regions of size smaller than the specified threshold.
