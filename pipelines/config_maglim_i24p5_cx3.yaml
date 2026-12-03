@@ -63,6 +63,8 @@ global:
     - zbin1
     - zbin2
     - zbin3
+  # Nside to use for analysis
+  nside: 1024
 
 ### Data queries ###
 
@@ -322,7 +324,6 @@ mapperBase: &mapperBase
       ncpus: 64
       mem: 100gb
       ompthreads: 64
-  nside: 1024
   nside_coverage: 32
 
 mapperDust:
