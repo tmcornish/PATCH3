@@ -362,7 +362,8 @@ mapperMask:
   fcov_min: 0.5
   save_interim: true
   depth_cuts:
-    i: 24.5
+    all:
+      i: 24.5
   smooth_depth: true
   r_smooth_depth: 2.  # degrees
   t_smooth_depth: 0.7  # threshold for smoothed binarised depth map

@@ -627,31 +627,36 @@ class mapperMask(mapperBase):
             self.maps[f'{path_interim}{map_name}'] = mask.copy()
 
         # Remove pixels below a certain depth in the specified band(s)
-        depth_bin = np.ones(hp.nside2npix(self.nside), dtype=int)
-        for b in cf.depth_cuts:
-            depth_map = hsp.HealSparseMap.read(
-                f'{path_maps}depth_{b}_nside{self.nside}.hsp'
-            )
-            badpix = vpix[depth_map[vpix] < cf.depth_cuts[b]]
-            mask[badpix] = np.zeros(len(badpix), dtype=dt)
-            if cf.save_interim:
-                depth_str = f'{cf.depth_cuts[b]:.1f}'.replace('.', 'p')
-                map_name += f'{b}{depth_str}'
-                self.maps[f'{path_interim}{map_name}'] = mask.copy()
+        depth_bin = np.ones(
+            hp.nside2npix(self.nside),
+            dtype=[(samp, int) for samp in mask.dtype.names]
+        )
+        for samp in cf.depth_cuts:
+            for b in cf.depth_cuts:
+                depth_map = hsp.HealSparseMap.read(
+                    f'{path_maps}depth_{b}_nside{self.nside}.hsp'
+                )
+                badpix = vpix[depth_map[vpix] < cf.depth_cuts[b]]
+                mask[samp][badpix] = np.zeros(len(badpix), dtype=dt)
 
-            # Update binarised map of depth cuts
-            depth_bin *= depth_map[:] >= cf.depth_cuts[b]
+                # Update binarised map of depth cuts
+                depth_bin[samp] *= depth_map[:] >= cf.depth_cuts[b]
+
+        if cf.save_interim:
+            map_name += '_depthcut'
+            self.maps[f'{path_interim}{map_name}'] = mask.copy()
 
         # Smooth the binarised depth map and use to mask edges
         if cf.smooth_depth:
             r = np.radians(cf.r_smooth_depth)
             t = cf.t_smooth_depth
-            depth_bin = hp.smoothing(depth_bin, r, nest=True)
-            vpix_remove = vpix[np.where(depth_bin[vpix] < t)[0]]
-            mask[vpix_remove] = np.zeros(len(vpix_remove), dtype=dt)
+            for samp in mask.dtype.names:
+                d = hp.smoothing(depth_bin[samp], r, nest=True)
+                vpix_remove = vpix[np.where(d[vpix] < t)[0]]
+                mask[samp][vpix_remove] = 0.
             if cf.save_interim:
                 r_str = f'{r:.1f}'.replace('.', 'p')
-                map_name += f'smoothdepth{r_str}'
+                map_name += f'_smoothdepth{r_str}'
                 self.maps[f'{path_interim}{map_name}'] = mask.copy()
 
         # Smooth the fractional coverage map and use to mask edges
@@ -667,7 +672,7 @@ class mapperMask(mapperBase):
                 mask[samp][vpix_remove] = 0.
             if cf.save_interim:
                 r_str = f'{r:.1f}'.replace('.', 'p')
-                map_name += f'smoothfcov{r_str}'
+                map_name += f'_smoothfcov{r_str}'
                 self.maps[f'{path_interim}{map_name}'] = mask.copy()
 
         # Save final version of mask
