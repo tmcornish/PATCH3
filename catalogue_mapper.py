@@ -601,7 +601,6 @@ class mapperMask(mapperBase):
         masked_frac = hsp.HealSparseMap.read(
             f'{path_maps}masked_frac_nside{self.nside}.hsp'
         )
-        dt = masked_frac.dtype
 
         # Create directory for interim masked products if required
         path_interim = 'interim_masks/'
@@ -632,12 +631,12 @@ class mapperMask(mapperBase):
             dtype=[(samp, int) for samp in mask.dtype.names]
         )
         for samp in cf.depth_cuts:
-            for b in cf.depth_cuts:
+            for b in cf.depth_cuts[samp]:
                 depth_map = hsp.HealSparseMap.read(
                     f'{path_maps}depth_{b}_nside{self.nside}.hsp'
                 )
                 badpix = vpix[depth_map[vpix] < cf.depth_cuts[b]]
-                mask[samp][badpix] = np.zeros(len(badpix), dtype=dt)
+                mask[samp][badpix] = 0.
 
                 # Update binarised map of depth cuts
                 depth_bin[samp] *= depth_map[:] >= cf.depth_cuts[b]
@@ -668,7 +667,7 @@ class mapperMask(mapperBase):
                 fcov_smooth = fcov_smooth.generate_healpix_map(nest=False)
                 fcov_smooth[fcov_smooth < 0.] = 0.
                 fcov_smooth = hp.smoothing(fcov_smooth, r, nest=True)
-                vpix_remove = vpix[np.where(depth_bin[vpix] < t)[0]]
+                vpix_remove = vpix[np.where(depth_bin[samp][vpix] < t)[0]]
                 mask[samp][vpix_remove] = 0.
             if cf.save_interim:
                 r_str = f'{r:.1f}'.replace('.', 'p')
