@@ -526,8 +526,25 @@ class mapperMaskedFrac(mapperBase):
                         remove += hf[fl][:] < cf.icvalue[b]
                     else:
                         remove += hf[fl][:]
-                # Get unique pixel IDs
-                remove = np.unique(pix[remove])
+
+                if cf.strict:
+                    # Get unique pixel IDs
+                    remove = np.unique(pix[remove])
+                else:
+                    # Remove pixels if >= half sources are flagged
+                    Npix = hp.nside2npix(cf.nside_covmap)
+
+                    n_tot = np.bincount(
+                        pix,
+                        minlength=Npix
+                    )[self.vpix]
+
+                    n_bad = np.bincount(
+                        pix,
+                        minlength=Npix
+                    )[self.vpix]
+
+                    remove = self.vpix[(n_bad / n_tot) >= 0.5]
 
                 # Construct high-res binary mask
                 mask_hi_res = footprint.copy()
