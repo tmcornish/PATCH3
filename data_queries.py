@@ -280,10 +280,11 @@ class queryMetadata(queryBase):
             if cf.split_by_band:
                 self.sql['cond'].append('')  # Dummy to be replaced
                 for b in cf.bands.all:
-                    sql_b = f'frame.filter=\'{b}\''
+                    sql_b = f'(frame.filter=\'{b}\''
                     if b in cf.bands.altnames:
                         for b_alt in cf.bands.altnames[b]:
                             sql_b += f' OR frame.filter=\'{b_alt}\''
+                    sql_b += ')'
                     self.sql['cond'][-1] = sql_b
                     self._assemble_query()
                     # Write to file
