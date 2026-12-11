@@ -249,8 +249,8 @@ queryLBGs:
       i_dropouts: zy
       z_dropouts: y
     maglim:
-      g_dropouts: null
-      r_dropouts: null
+      g_dropouts: 24.5
+      r_dropouts: 24.0
       i_dropouts: null
       z_dropouts: null
   blendedness_abs_max: 0.2
@@ -374,7 +374,7 @@ mapperDust:
 
 mapperDepth:
   <<: *mapperBase
-  Nsig: 10  # Sets N-sigma for the depth maps
+  Nsig: 5  # Sets N-sigma for the depth maps
   Nmin: 4  # Minimum number of sources required per pixel for mean to be used
 
 mapperMaskedFrac:
@@ -382,20 +382,23 @@ mapperMaskedFrac:
   nside_covmap: 16384
   save_hi_res_fp: true
   save_hi_res_bm: true
-  flags_mask:
-    mask_brightstar_ghost15: i
-    mask_brightstar_halo: i
-    mask_brightstar_blooming: i
-    mask_brightstar_channel_stop: y
-    pixelflags_edge: i
-    pixelflags_saturatedcenter: i
-    pixelflags_clipped: i
-  icvalue_cuts:
-    g: 3
-    r: 3
-    i: 5
-    z: 5
-    y: 5
+  cuts:
+    all:
+      flags_mask:
+        mask_brightstar_ghost15: grizy
+        mask_brightstar_halo: grizy
+        mask_brightstar_blooming: grizy
+        mask_brightstar_channel_stop: y
+        pixelflags_edge: grizy
+        pixelflags_saturatedcenter: grizy
+        pixelflags_clipped: grizy
+      icvalue:
+        g: 3
+        r: 3
+        i: 5
+        z: 5
+        y: 5
+  strict: false
 
 mapperMask:
   <<: *mapperBase
